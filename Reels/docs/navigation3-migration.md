@@ -64,7 +64,12 @@ Additional verification on develop:
   uses observable updated callback state. After installation, redelivery of the
   already-approved callback completed the connection without Finish Connection.
   The connected card's Sign out action was verified without recording account
-  details. A fresh browser round trip after this fix has not yet been repeated.
+  details.
+- Fresh browser round trip after the fix: signed out of Stage, started a new
+  request, and the user authorized in Chrome. The browser returned to Stage's
+  Settings screen and the connected account card showed Sign out, with neither
+  Approval pending nor Finish Connection present. No callback replay or manual
+  Finish Connection action was used for this fresh verification.
 
 The regular Reels installation and saved plans were not changed. The normal Stage
 Debug APK was restored after the minified smoke check. No automated test suite
@@ -75,9 +80,9 @@ was added.
 - API 23 navigation has runtime smoke coverage, not a full device certification.
   The QA emulator showed incomplete hero artwork/rendering; this needs separate
   investigation and has not been attributed to Navigation 3.
-- Fresh end-to-end TMDB browser return after the observable-callback fix remains
-  to be repeated. Both builds and lint passed locally for that fix; the hosted
-  CI result above covers the original migration commit only.
+- Fresh end-to-end TMDB browser return and automatic connection completion passed.
+  Both builds and lint passed locally for the callback fix; the hosted CI result
+  above covers the original migration commit only.
 - Widget/notification URIs were exercised with Android VIEW intents, not by
   creating new widgets or notifications.
 - Saving a navigation stack does not automatically persist arbitrary ViewModel
