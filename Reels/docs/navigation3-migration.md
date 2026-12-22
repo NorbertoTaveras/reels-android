@@ -70,6 +70,22 @@ Additional verification on develop:
   Settings screen and the connected account card showed Sign out, with neither
   Approval pending nor Finish Connection present. No callback replay or manual
   Finish Connection action was used for this fresh verification.
+- API 23 Stage: created one disposable Movie Night for The Batman and added both
+  widget providers through the launcher's widget picker. Actual taps on the
+  Next Movie Night header opened Plans -> Movie Nights, its movie artwork opened
+  The Batman's details, and the Upcoming Releases header opened Plans -> Releases.
+- API 23 Stage: the scheduled Movie Night generated a real countdown notification.
+  Tapping its body opened Plans -> Movie Nights with the correct plan, both while
+  Stage was running and after stopping its background process. No synthetic VIEW
+  intent or manually sent alarm broadcast was substituted for these taps.
+- API 23 Stage: rotation retained an open Movie Night form and its movie identity;
+  Back dismissed the form to the same movie. Automatic rotation and the original
+  unset user-rotation preference were restored afterward.
+- API 23 Stage: the selected Settings tab restored after background process death.
+- Cleanup: cancelled and dismissed the disposable plan, verified the empty Movie
+  Nights state and absence of an active Stage notification, and removed only the
+  two QA widgets. Original widget bindings 2, 4, and 5 remained; temporary bindings
+  6 and 7 were gone. No Start action was selected.
 
 The regular Reels installation and saved plans were not changed. The normal Stage
 Debug APK was restored after the minified smoke check. No automated test suite
@@ -83,8 +99,10 @@ was added.
 - Fresh end-to-end TMDB browser return and automatic connection completion passed.
   Both builds and lint passed locally for the callback fix; the hosted CI result
   above covers the original migration commit only.
-- Widget/notification URIs were exercised with Android VIEW intents, not by
-  creating new widgets or notifications.
+- Actual widget and countdown-notification tap coverage above is on API 23 Stage
+  Debug. Android 16 promoted Live Update surfaces and release-reminder notifications
+  were not generated during this navigation verification; their URI destinations
+  have separate VIEW-intent coverage, not equivalent surface-level coverage.
 - Saving a navigation stack does not automatically persist arbitrary ViewModel
   state. Search retains its in-memory query across tab switches, but its existing
   query reset after process death is outside this navigation migration.
