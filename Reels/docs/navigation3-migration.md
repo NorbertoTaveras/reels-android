@@ -47,16 +47,37 @@ Verified in the existing Android 16 emulator:
 - After returning Home from a movie deep link, process death restores Home rather
   than replaying the consumed link.
 
+Additional verification on develop:
+
+- Hosted Android CI passed for migration commit `adf5347`:
+  https://github.com/NorbertoTaveras/reels-android/actions/runs/51005808861
+- API 23 ARM64 emulator: app launch, Search results, movie arguments, category
+  navigation, Back, and the Movie Nights Plans link passed using built-in UI
+  automation. The CLI's layout instrumentation server does not support this
+  device, so verification used the platform XML hierarchy instead.
+- Android 16: portrait/landscape rotation retained Movie Details; the original
+  rotation settings were restored.
+- Android 16: a cancelled Back touch sequence retained Details, a completed
+  gesture returned Home, and Back at Home exited to the launcher.
+- Real TMDB browser authorization returned to Reels Stage, but exposed stale
+  callback state captured by Navigation 3's cached entry content. The host now
+  uses observable updated callback state. After installation, redelivery of the
+  already-approved callback completed the connection without Finish Connection.
+  The connected card's Sign out action was verified without recording account
+  details. A fresh browser round trip after this fix has not yet been repeated.
+
 The regular Reels installation and saved plans were not changed. The normal Stage
 Debug APK was restored after the minified smoke check. No automated test suite
 was added.
 
 ## Limits
 
-- API 23 compatibility was checked through dependency resolution, manifest
-  merging, lint and packaged APK metadata, not an API 23 runtime device.
-- A real TMDB browser sign-in round trip was not performed. Callback routing and
-  pending-request restoration remain wired through the existing Settings flow.
+- API 23 navigation has runtime smoke coverage, not a full device certification.
+  The QA emulator showed incomplete hero artwork/rendering; this needs separate
+  investigation and has not been attributed to Navigation 3.
+- Fresh end-to-end TMDB browser return after the observable-callback fix remains
+  to be repeated. Both builds and lint passed locally for that fix; the hosted
+  CI result above covers the original migration commit only.
 - Widget/notification URIs were exercised with Android VIEW intents, not by
   creating new widgets or notifications.
 - Saving a navigation stack does not automatically persist arbitrary ViewModel

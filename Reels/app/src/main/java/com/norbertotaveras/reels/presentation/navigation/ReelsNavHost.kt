@@ -16,6 +16,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.net.toUri
@@ -32,6 +34,9 @@ fun ReelsNavHost(
 ) {
     val navigation = rememberReelsNavigationState()
     val context = LocalContext.current
+    // Nav3 caches entry content until its stack changes; callbacks must remain observable.
+    val currentAuthCallbackId by rememberUpdatedState(tmdbAuthCallbackId)
+    val currentAuthCallbackConsumed by rememberUpdatedState(onTmdbAuthCallbackConsumed)
     val openExternalUrl: (String) -> Unit = openExternalUrl@{ url ->
         val uri = url.toUri()
         if (!uri.scheme.equals("http", true) && !uri.scheme.equals("https", true)) {
@@ -86,8 +91,8 @@ fun ReelsNavHost(
                         destination = entry.destination,
                         navigation = navigation,
                         openExternalUrl = openExternalUrl,
-                        tmdbAuthCallbackId = tmdbAuthCallbackId,
-                        onTmdbAuthCallbackConsumed = onTmdbAuthCallbackConsumed,
+                        tmdbAuthCallbackId = currentAuthCallbackId,
+                        onTmdbAuthCallbackConsumed = currentAuthCallbackConsumed,
                     )
                 }
             },
