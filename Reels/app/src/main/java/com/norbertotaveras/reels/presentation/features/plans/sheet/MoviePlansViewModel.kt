@@ -7,7 +7,6 @@
 
 package com.norbertotaveras.reels.presentation.features.plans.sheet
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.norbertotaveras.reels.domain.movie.model.MovieDetailsDataModel
@@ -23,10 +22,11 @@ import com.norbertotaveras.reels.domain.plans.usecase.ScheduleMovieNightUseCase
 import com.norbertotaveras.reels.domain.plans.usecase.TrackReleaseUseCase
 import com.norbertotaveras.reels.domain.plans.usecase.UpdateMovieNightUseCase
 import com.norbertotaveras.reels.domain.settings.usecase.ObserveSettingsUseCase
-import com.norbertotaveras.reels.presentation.navigation.ReelsDestinations
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.UUID
-import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -34,11 +34,11 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-@HiltViewModel
+@HiltViewModel(assistedFactory = MoviePlansViewModel.Factory::class)
 class MoviePlansViewModel
-@Inject
+@AssistedInject
 constructor(
-    savedStateHandle: SavedStateHandle,
+    @Assisted private val movieId: Int,
     private val trackReleaseUseCase: TrackReleaseUseCase,
     private val scheduleMovieNightUseCase: ScheduleMovieNightUseCase,
     private val updateMovieNightUseCase: UpdateMovieNightUseCase,
@@ -48,7 +48,11 @@ constructor(
     private val notificationManager: ReelsNotificationManager,
     private val observeSettingsUseCase: ObserveSettingsUseCase,
 ) : ViewModel() {
-    private val movieId = checkNotNull(savedStateHandle.get<Int>(ReelsDestinations.MOVIE_ID_ARG))
+    @AssistedFactory
+    interface Factory {
+        fun create(movieId: Int): MoviePlansViewModel
+    }
+
     private val _state =
         MutableStateFlow(
             MoviePlansUiState(

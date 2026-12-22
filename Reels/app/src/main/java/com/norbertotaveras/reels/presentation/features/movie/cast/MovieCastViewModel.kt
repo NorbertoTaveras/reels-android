@@ -7,7 +7,6 @@
 
 package com.norbertotaveras.reels.presentation.features.movie.cast
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.norbertotaveras.reels.domain.library.usecase.ObserveSavedPeopleUseCase
@@ -15,10 +14,11 @@ import com.norbertotaveras.reels.domain.library.usecase.ToggleSavedCastMemberUse
 import com.norbertotaveras.reels.domain.movie.usecase.GetMovieCreditsUseCase
 import com.norbertotaveras.reels.domain.settings.model.LanguageRegion
 import com.norbertotaveras.reels.domain.settings.usecase.ObserveSettingsUseCase
-import com.norbertotaveras.reels.presentation.navigation.ReelsDestinations
 import com.norbertotaveras.reels.presentation.ui.extensions.toUserMessage
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,17 +31,19 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-@HiltViewModel
-class MovieCastViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
+@HiltViewModel(assistedFactory = MovieCastViewModel.Factory::class)
+class MovieCastViewModel @AssistedInject constructor(
+    @Assisted private val movieId: Int,
     private val getMovieCreditsUseCase: GetMovieCreditsUseCase,
     private val observeSavedPeopleUseCase: ObserveSavedPeopleUseCase,
     private val toggleSavedCastMemberUseCase: ToggleSavedCastMemberUseCase,
     private val observeSettingsUseCase: ObserveSettingsUseCase,
 ) : ViewModel() {
-    private val movieId: Int = checkNotNull(
-        savedStateHandle[ReelsDestinations.MOVIE_ID_ARG]
-    )
+    @AssistedFactory
+    interface Factory {
+        fun create(movieId: Int): MovieCastViewModel
+    }
+
 
     private val _state = MutableStateFlow(MovieCastUiState())
     val state: StateFlow<MovieCastUiState> = _state.asStateFlow()

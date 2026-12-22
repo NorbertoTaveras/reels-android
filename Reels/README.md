@@ -85,7 +85,7 @@ Before preparing a signed build, review the [release checklist](docs/release-che
   - Jetpack Compose for declarative UI.
   - Material 3 for the app design system.
   - Lifecycle and ViewModel for lifecycle-aware UI state.
-  - Navigation Compose for screen navigation.
+  - Navigation 3 1.1.4 with typed destinations, saved per-tab stacks, and entry-scoped ViewModels (API 23+).
   - Paging 3 for paged movie lists and search results.
   - Room for local favorites, saved people, and offline response caching.
   - DataStore for app preferences.

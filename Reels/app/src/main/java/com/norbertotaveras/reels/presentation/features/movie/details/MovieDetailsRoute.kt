@@ -36,14 +36,19 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun MovieDetailsRoute(
+    movieId: Int,
     onBackClick: () -> Unit,
     onCastClick: (Int) -> Unit,
     onCastSeeAllClick: (Int) -> Unit,
     onTrailerClick: (String) -> Unit,
     onSimilarMovieClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: MovieDetailsViewModel = hiltViewModel(),
-    plansViewModel: MoviePlansViewModel = hiltViewModel(),
+    viewModel: MovieDetailsViewModel = hiltViewModel<MovieDetailsViewModel, MovieDetailsViewModel.Factory>(
+        creationCallback = { factory -> factory.create(movieId) },
+    ),
+    plansViewModel: MoviePlansViewModel = hiltViewModel<MoviePlansViewModel, MoviePlansViewModel.Factory>(
+        creationCallback = { factory -> factory.create(movieId) },
+    ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val plansState by plansViewModel.state.collectAsStateWithLifecycle()

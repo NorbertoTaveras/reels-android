@@ -36,8 +36,8 @@ import com.norbertotaveras.reels.presentation.ui.theme.reelsBorderColor
 
 @Composable
 internal fun ReelsBottomNavigationBar(
-    currentRoute: String?,
-    onItemClick: (String) -> Unit,
+    currentRoute: ReelsDestination,
+    onItemClick: (ReelsDestination) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(

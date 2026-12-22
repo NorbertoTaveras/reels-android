@@ -7,7 +7,6 @@
 
 package com.norbertotaveras.reels.presentation.features.person.details
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.norbertotaveras.reels.domain.library.usecase.ObserveIsPersonSavedUseCase
@@ -16,10 +15,11 @@ import com.norbertotaveras.reels.domain.network.usecase.ObserveNetworkConnectivi
 import com.norbertotaveras.reels.domain.person.usecase.LoadPersonDetailsContentUseCase
 import com.norbertotaveras.reels.domain.settings.model.LanguageRegion
 import com.norbertotaveras.reels.domain.settings.usecase.ObserveSettingsUseCase
-import com.norbertotaveras.reels.presentation.navigation.ReelsDestinations
 import com.norbertotaveras.reels.presentation.ui.extensions.toUserMessage
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,24 +32,26 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-@HiltViewModel
-class CastDetailsViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
+@HiltViewModel(assistedFactory = CastDetailsViewModel.Factory::class)
+class CastDetailsViewModel @AssistedInject constructor(
+    @Assisted private val personId: Int,
     private val loadPersonDetailsContentUseCase: LoadPersonDetailsContentUseCase,
     private val observeSettingsUseCase: ObserveSettingsUseCase,
     private val observeIsPersonSavedUseCase: ObserveIsPersonSavedUseCase,
     private val toggleSavedPersonUseCase: ToggleSavedPersonUseCase,
     private val observeNetworkConnectivityUseCase: ObserveNetworkConnectivityUseCase,
 ) : ViewModel() {
+    @AssistedFactory
+    interface Factory {
+        fun create(personId: Int): CastDetailsViewModel
+    }
+
     private val _state = MutableStateFlow(CastDetailsUiState())
     val state: StateFlow<CastDetailsUiState> = _state.asStateFlow()
 
     private val _effect = MutableSharedFlow<CastDetailsEffect>()
     val effect: SharedFlow<CastDetailsEffect> = _effect.asSharedFlow()
 
-    private val personId: Int = checkNotNull(
-        savedStateHandle.get<Int>(ReelsDestinations.PERSON_ID_ARG)
-    )
     private var currentLanguage: String = LanguageRegion.Default.languageCode
     private var loadPersonJob: Job? = null
 

@@ -7,7 +7,6 @@
 
 package com.norbertotaveras.reels.presentation.features.movie.details
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.norbertotaveras.reels.domain.account.usecase.DeleteTmdbMovieRatingUseCase
@@ -22,11 +21,12 @@ import com.norbertotaveras.reels.domain.library.usecase.ToggleSavedCastMemberUse
 import com.norbertotaveras.reels.domain.movie.usecase.LoadMovieDetailsContentUseCase
 import com.norbertotaveras.reels.domain.settings.model.LanguageRegion
 import com.norbertotaveras.reels.domain.settings.usecase.ObserveSettingsUseCase
-import com.norbertotaveras.reels.presentation.navigation.ReelsDestinations
 import com.norbertotaveras.reels.presentation.ui.extensions.toRatingText
 import com.norbertotaveras.reels.presentation.ui.extensions.toUserMessage
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,9 +40,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-@HiltViewModel
-class MovieDetailsViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
+@HiltViewModel(assistedFactory = MovieDetailsViewModel.Factory::class)
+class MovieDetailsViewModel @AssistedInject constructor(
+    @Assisted private val movieId: Int,
     private val loadMovieDetailsContentUseCase: LoadMovieDetailsContentUseCase,
     private val observeIsFavoriteUseCase: ObserveIsFavoriteUseCase,
     private val toggleFavoriteMovieUseCase: ToggleFavoriteMovieUseCase,
@@ -55,15 +55,17 @@ class MovieDetailsViewModel @Inject constructor(
     private val deleteTmdbMovieRatingUseCase: DeleteTmdbMovieRatingUseCase,
     private val observeSettingsUseCase: ObserveSettingsUseCase,
 ) : ViewModel() {
+    @AssistedFactory
+    interface Factory {
+        fun create(movieId: Int): MovieDetailsViewModel
+    }
+
     private val _state = MutableStateFlow(MovieDetailsUiState())
     val state: StateFlow<MovieDetailsUiState> = _state.asStateFlow()
 
     private val _effect = MutableSharedFlow<MovieDetailsEffect>()
     val effect: SharedFlow<MovieDetailsEffect> = _effect.asSharedFlow()
 
-    private val movieId: Int = checkNotNull(
-        savedStateHandle.get<Int>(ReelsDestinations.MOVIE_ID_ARG)
-    )
     private var currentLanguage: String = LanguageRegion.Default.languageCode
     private var loadMovieJob: Job? = null
     private var activeTmdbAccountId: Int? = null

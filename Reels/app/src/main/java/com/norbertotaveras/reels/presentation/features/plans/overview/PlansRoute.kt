@@ -15,12 +15,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
 fun PlansRoute(
+    initialTab: String,
     onBackClick: () -> Unit,
     onBrowseReleases: () -> Unit,
     onBrowseMovies: () -> Unit,
     onMovieClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: PlansViewModel = hiltViewModel(),
+    viewModel: PlansViewModel = hiltViewModel<PlansViewModel, PlansViewModel.Factory>(
+        creationCallback = { factory -> factory.create(initialTab) },
+    ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     PlansScreen(

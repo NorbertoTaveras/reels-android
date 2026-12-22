@@ -7,7 +7,6 @@
 
 package com.norbertotaveras.reels.presentation.features.person.filmography
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.norbertotaveras.reels.domain.network.usecase.ObserveNetworkConnectivityUseCase
@@ -16,10 +15,11 @@ import com.norbertotaveras.reels.domain.person.usecase.LoadFilmographyContentUse
 import com.norbertotaveras.reels.domain.person.usecase.SortPersonMovieCreditsUseCase
 import com.norbertotaveras.reels.domain.settings.model.LanguageRegion
 import com.norbertotaveras.reels.domain.settings.usecase.ObserveSettingsUseCase
-import com.norbertotaveras.reels.presentation.navigation.ReelsDestinations
 import com.norbertotaveras.reels.presentation.ui.extensions.toUserMessage
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,17 +32,19 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-@HiltViewModel
-class FilmographyViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
+@HiltViewModel(assistedFactory = FilmographyViewModel.Factory::class)
+class FilmographyViewModel @AssistedInject constructor(
+    @Assisted private val personId: Int,
     private val loadFilmographyContentUseCase: LoadFilmographyContentUseCase,
     private val sortPersonMovieCreditsUseCase: SortPersonMovieCreditsUseCase,
     private val observeSettingsUseCase: ObserveSettingsUseCase,
     private val observeNetworkConnectivityUseCase: ObserveNetworkConnectivityUseCase,
 ) : ViewModel() {
-    private val personId: Int = checkNotNull(
-        savedStateHandle.get<Int>(ReelsDestinations.PERSON_ID_ARG)
-    )
+    @AssistedFactory
+    interface Factory {
+        fun create(personId: Int): FilmographyViewModel
+    }
+
 
     private val _state = MutableStateFlow(FilmographyUiState())
     val state: StateFlow<FilmographyUiState> = _state.asStateFlow()

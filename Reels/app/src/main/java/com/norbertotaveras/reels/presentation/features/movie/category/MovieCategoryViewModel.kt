@@ -7,16 +7,16 @@
 
 package com.norbertotaveras.reels.presentation.features.movie.category
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
 import com.norbertotaveras.reels.domain.movie.usecase.GetMoviesUseCase
 import com.norbertotaveras.reels.domain.settings.usecase.ObserveSettingsUseCase
-import com.norbertotaveras.reels.presentation.navigation.ReelsDestinations
 import com.norbertotaveras.reels.presentation.ui.extensions.toMovieCategory
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,16 +30,19 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-@HiltViewModel
+@HiltViewModel(assistedFactory = MovieCategoryViewModel.Factory::class)
 @OptIn(ExperimentalCoroutinesApi::class)
-class MovieCategoryViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
+class MovieCategoryViewModel @AssistedInject constructor(
+    @Assisted categoryRoute: String,
     getMoviesUseCase: GetMoviesUseCase,
     private val observeSettingsUseCase: ObserveSettingsUseCase,
 ) : ViewModel() {
-    private val category = savedStateHandle
-        .get<String>(ReelsDestinations.MOVIE_CATEGORY_ARG)
-        .toMovieCategory()
+    @AssistedFactory
+    interface Factory {
+        fun create(categoryRoute: String): MovieCategoryViewModel
+    }
+
+    private val category = categoryRoute.toMovieCategory()
 
     private val _state = MutableStateFlow(MovieCategoryUiState(category = category))
     val state: StateFlow<MovieCategoryUiState> = _state.asStateFlow()

@@ -17,10 +17,13 @@ import androidx.paging.compose.collectAsLazyPagingItems
 
 @Composable
 fun MovieCategoryRoute(
+    categoryRoute: String,
     onBackClick: () -> Unit,
     onMovieClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: MovieCategoryViewModel = hiltViewModel(),
+    viewModel: MovieCategoryViewModel = hiltViewModel<MovieCategoryViewModel, MovieCategoryViewModel.Factory>(
+        creationCallback = { factory -> factory.create(categoryRoute) },
+    ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val movies = viewModel.movies.collectAsLazyPagingItems()

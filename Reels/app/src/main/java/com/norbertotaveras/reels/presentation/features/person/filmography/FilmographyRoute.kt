@@ -16,10 +16,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
 fun FilmographyRoute(
+    personId: Int,
     onBackClick: () -> Unit,
     onMovieClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: FilmographyViewModel = hiltViewModel(),
+    viewModel: FilmographyViewModel = hiltViewModel<FilmographyViewModel, FilmographyViewModel.Factory>(
+        creationCallback = { factory -> factory.create(personId) },
+    ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 

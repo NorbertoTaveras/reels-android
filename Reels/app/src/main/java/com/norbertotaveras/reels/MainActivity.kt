@@ -39,7 +39,14 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        handleIntent(intent)
+        if (savedInstanceState == null) {
+            handleIntent(intent)
+        } else {
+            deepLinkRequest = savedInstanceState.getString(PENDING_DEEP_LINK)
+            tmdbAuthCallbackId = if (savedInstanceState.containsKey(PENDING_AUTH_CALLBACK)) {
+                savedInstanceState.getLong(PENDING_AUTH_CALLBACK)
+            } else null
+        }
         enableEdgeToEdge()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.isNavigationBarContrastEnforced = false
@@ -76,6 +83,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        deepLinkRequest?.let { outState.putString(PENDING_DEEP_LINK, it) }
+        tmdbAuthCallbackId?.let { outState.putLong(PENDING_AUTH_CALLBACK, it) }
+        super.onSaveInstanceState(outState)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -100,5 +113,10 @@ class MainActivity : ComponentActivity() {
                 else -> null
             }
         }
+    }
+
+    private companion object {
+        const val PENDING_DEEP_LINK = "reels.pendingDeepLink"
+        const val PENDING_AUTH_CALLBACK = "reels.pendingAuthCallback"
     }
 }

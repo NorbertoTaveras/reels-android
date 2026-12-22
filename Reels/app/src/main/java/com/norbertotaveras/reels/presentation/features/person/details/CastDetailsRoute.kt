@@ -23,11 +23,14 @@ import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun CastDetailsRoute(
+    personId: Int,
     onBackClick: () -> Unit,
     onMovieClick: (Int) -> Unit,
     onFilmographyClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: CastDetailsViewModel = hiltViewModel(),
+    viewModel: CastDetailsViewModel = hiltViewModel<CastDetailsViewModel, CastDetailsViewModel.Factory>(
+        creationCallback = { factory -> factory.create(personId) },
+    ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }

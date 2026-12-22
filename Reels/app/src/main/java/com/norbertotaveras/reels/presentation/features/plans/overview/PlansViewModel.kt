@@ -7,7 +7,6 @@
 
 package com.norbertotaveras.reels.presentation.features.plans.overview
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.norbertotaveras.reels.domain.plans.PlanScheduler
@@ -19,9 +18,10 @@ import com.norbertotaveras.reels.domain.plans.repository.MovieNightRepository
 import com.norbertotaveras.reels.domain.plans.usecase.ObservePlansUseCase
 import com.norbertotaveras.reels.domain.plans.usecase.TrackReleaseUseCase
 import com.norbertotaveras.reels.domain.plans.usecase.UpdateMovieNightUseCase
-import com.norbertotaveras.reels.presentation.navigation.ReelsDestinations
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,11 +29,11 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-@HiltViewModel
+@HiltViewModel(assistedFactory = PlansViewModel.Factory::class)
 class PlansViewModel
-@Inject
+@AssistedInject
 constructor(
-    savedStateHandle: SavedStateHandle,
+    @Assisted initialTab: String,
     observePlansUseCase: ObservePlansUseCase,
     private val trackReleaseUseCase: TrackReleaseUseCase,
     private val updateMovieNightUseCase: UpdateMovieNightUseCase,
@@ -41,10 +41,15 @@ constructor(
     private val movieNightRepository: MovieNightRepository,
     private val scheduler: PlanScheduler,
 ) : ViewModel() {
+    @AssistedFactory
+    interface Factory {
+        fun create(initialTab: String): PlansViewModel
+    }
+
     private val _state =
         MutableStateFlow(
             PlansUiState(
-                selectedTab = PlansTab.fromRoute(savedStateHandle[ReelsDestinations.PLANS_TAB_ARG]),
+                selectedTab = PlansTab.fromRoute(initialTab),
                 canScheduleExactAlarms = scheduler.canScheduleExactAlarms(),
                 canPostNotifications = notificationManager.canPostNotifications(),
             )

@@ -20,40 +20,40 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
 
-data class ReelsBottomNavItem(
-    val route: String,
+internal data class ReelsBottomNavItem(
+    val route: ReelsDestination,
     val label: String,
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector
 )
 
-val reelsBottomNavItems = listOf(
+internal val reelsBottomNavItems = listOf(
     ReelsBottomNavItem(
-        route = ReelsDestinations.HOME,
+        route = ReelsDestination.Home,
         label = "Home",
         selectedIcon = Icons.Filled.Home,
         unselectedIcon = Icons.Outlined.Home
     ),
     ReelsBottomNavItem(
-        route = ReelsDestinations.SEARCH,
+        route = ReelsDestination.Search,
         label = "Search",
         selectedIcon = Icons.Filled.Search,
         unselectedIcon = Icons.Outlined.Search
     ),
     ReelsBottomNavItem(
-        route = ReelsDestinations.DISCOVER,
+        route = ReelsDestination.Discover,
         label = "Discover",
         selectedIcon = Icons.Filled.Explore,
         unselectedIcon = Icons.Outlined.Explore
     ),
     ReelsBottomNavItem(
-        route = ReelsDestinations.FAVORITES,
+        route = ReelsDestination.Library,
         label = "Library",
         selectedIcon = Icons.Filled.Bookmarks,
         unselectedIcon = Icons.Outlined.Bookmarks
     ),
     ReelsBottomNavItem(
-        route = ReelsDestinations.SETTINGS,
+        route = ReelsDestination.Settings,
         label = "Settings",
         selectedIcon = Icons.Filled.Settings,
         unselectedIcon = Icons.Outlined.Settings
