@@ -82,10 +82,43 @@ Additional verification on develop:
   Back dismissed the form to the same movie. Automatic rotation and the original
   unset user-rotation preference were restored afterward.
 - API 23 Stage: the selected Settings tab restored after background process death.
-- Cleanup: cancelled and dismissed the disposable plan, verified the empty Movie
-  Nights state and absence of an active Stage notification, and removed only the
+- API 23 cleanup: cancelled and dismissed the disposable plan, verified the empty
+  Movie Nights state and absence of an active Stage notification, and removed only the
   two QA widgets. Original widget bindings 2, 4, and 5 remained; temporary bindings
   6 and 7 were gone. No Start action was selected.
+
+### Android 16 Promoted Live Updates
+
+Verified with the Stage Debug APK on the Pixel 10 Pro XL Android 16 emulator:
+
+- Scheduled one disposable Movie Night for The Batman, inside the countdown
+  window, with reminders Off. The real countdown alarm delivered through the
+  existing inexact fallback; precise-alarm access was not changed.
+- The system notification record showed `PROMOTED_ONGOING`,
+  `android.app.Notification$ProgressStyle`, and
+  `android.requestPromotedOngoing=true`. A countdown chip appeared in the status
+  bar. This verifies actual system promotion, not only a promotion request.
+- Tapping the promoted countdown card in the notification shade opened
+  Plans -> Movie Nights with the correct plan.
+- The notification's Start now action began runtime progress. The runtime and
+  paused notifications also retained `PROMOTED_ONGOING`.
+- The status-bar chip expanded the runtime notification. Tapping that expanded
+  card opened the active Movie Night. The runtime and paused notification-shade
+  cards also opened the correct Plans tab and state.
+- Repeated the chip -> expanded card -> Plans flow after simulating OS process
+  death with a Stage-only process kill. Confirmed the old process was absent,
+  the promoted notification survived, and a new Stage process opened the active
+  plan. No manually sent VIEW intent substituted for these verification taps.
+- Actual notification Pause and Resume actions updated the persisted journey.
+  After repeated notification taps, one Back returned Home without exposing
+  duplicate Plans entries.
+- Cleanup used End night and Dismiss on this disposable plan. Both Plans tabs
+  were empty as before; no active Stage notification or pending plan alarm
+  remained. No Finish movie action or TMDB account mutation was performed.
+- Restored `POST_NOTIFICATIONS` to denied, with its original permission flags
+  and ignored app-op. Promoted-notification access remained at its original
+  default and the app's Live Updates preference stayed enabled. The connected
+  TMDB card still showed Sign out, without pending authorization.
 
 The regular Reels installation and saved plans were not changed. The normal Stage
 Debug APK was restored after the minified smoke check. No automated test suite
@@ -99,10 +132,13 @@ was added.
 - Fresh end-to-end TMDB browser return and automatic connection completion passed.
   Both builds and lint passed locally for the callback fix; the hosted CI result
   above covers the original migration commit only.
-- Actual widget and countdown-notification tap coverage above is on API 23 Stage
-  Debug. Android 16 promoted Live Update surfaces and release-reminder notifications
-  were not generated during this navigation verification; their URI destinations
-  have separate VIEW-intent coverage, not equivalent surface-level coverage.
+- Actual widget taps are covered on API 23 Stage Debug; promoted countdown,
+  runtime, and paused notification taps are covered on Android 16 Stage Debug.
+  Lock-screen taps, other manufacturers' Live Update surfaces, and minified-build
+  promoted notification taps were not exercised in this session.
+- Release-reminder notifications were not generated during this navigation
+  verification. Their movie URI destination has VIEW-intent coverage, not
+  equivalent notification-surface coverage.
 - Saving a navigation stack does not automatically persist arbitrary ViewModel
   state. Search retains its in-memory query across tab switches, but its existing
   query reset after process death is outside this navigation migration.
