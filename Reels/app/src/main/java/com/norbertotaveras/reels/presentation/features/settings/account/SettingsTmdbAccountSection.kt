@@ -53,7 +53,8 @@ internal fun TmdbAccountSection(
             state.isTmdbAccountApprovalPending -> {
                 PendingTmdbAccountCard(
                     isLoading = state.isTmdbAccountLoading,
-                    onFinishClick = onFinishClick
+                    onFinishClick = onFinishClick,
+                    onRestartClick = onConnectClick,
                 )
             }
 

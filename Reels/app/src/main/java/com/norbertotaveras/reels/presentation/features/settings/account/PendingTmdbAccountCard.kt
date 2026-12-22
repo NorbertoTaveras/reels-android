@@ -21,9 +21,12 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.norbertotaveras.reels.R
 import com.norbertotaveras.reels.presentation.ui.theme.ReelsDimensions
 import com.norbertotaveras.reels.presentation.ui.theme.ReelsSpacing
 import com.norbertotaveras.reels.presentation.ui.theme.ReelsTmdbBlue
@@ -34,6 +37,7 @@ import com.norbertotaveras.reels.presentation.ui.theme.reelsBorderColor
 internal fun PendingTmdbAccountCard(
     isLoading: Boolean,
     onFinishClick: () -> Unit,
+    onRestartClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val cardShape = RoundedCornerShape(ReelsDimensions.settingsTmdbCardCornerSize)
@@ -80,6 +84,14 @@ internal fun PendingTmdbAccountCard(
             } else {
                 Text(text = "Finish Connection")
             }
+        }
+
+        TextButton(
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !isLoading,
+            onClick = onRestartClick,
+        ) {
+            Text(text = stringResource(R.string.tmdb_auth_start_again))
         }
     }
 }
