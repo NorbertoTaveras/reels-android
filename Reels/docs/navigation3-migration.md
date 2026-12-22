@@ -124,21 +124,68 @@ The regular Reels installation and saved plans were not changed. The normal Stag
 Debug APK was restored after the minified smoke check. No automated test suite
 was added.
 
+### Release Reminders, Keyguard, And Minified Build
+
+Verified on develop revision `ce3f597`:
+
+- Built and linted Stage Release with R8 and resource shrinking enabled. A
+  temporary init script supplied local debug signing so installation could retain
+  Stage's existing data. The installed APK's package flags were non-debuggable;
+  no production signing configuration was changed.
+- Created one disposable tracked release for The Batman: Part II through Movie
+  Details. Set a custom reminder for December 22, 2026 at 2:35 PM and confirmed
+  its real exact-alarm registration. The alarm delivered a standard release
+  notification through the normal receiver, without an injected broadcast.
+- The emulator originally had keyguard disabled. Temporarily enabled swipe-only
+  keyguard, without setting a PIN. With Android reporting `showing=true`, the
+  real release-notification tap dismissed keyguard and opened The Batman: Part
+  II's Movie Details, not Plans or another movie.
+- Created one disposable Movie Night for the same movie with a manually entered
+  120-minute runtime, a 3:00 PM start, and reminders Off. The minified build posted
+  a countdown with `PROMOTED_ONGOING` set by Android.
+- System UI stopped redrawing during subsequent temporary-keyguard interaction.
+  Restored the original disabled-keyguard setting and recovered the same emulator
+  with a no-wipe reboot. No app code was changed for this emulator issue.
+- After that real reboot, the minified build restored its promoted countdown.
+  Tapping the actual notification opened Plans -> Movie Nights with the correct
+  movie and runtime. The notification's Start now action began runtime progress.
+- The active notification retained `PROMOTED_ONGOING`. Both its notification-shade
+  card and status-chip -> expanded-card tap opened the active Movie Night.
+  One Back after repeated taps returned Home without duplicate Plans entries.
+- Used End night and Dismiss for the QA Movie Night and Stop tracking for the QA
+  release. Verified both empty Plans tabs and no active Stage notifications or
+  pending plan alarms.
+- Restored Stage Debug, denied notification permission with the original flags,
+  ignored notification app-op, default package/UID exact-alarm modes, and disabled
+  keyguard. Settings again showed notifications and precise reminders Not allowed.
+  TMDB remained connected. The regular Reels installation was not changed.
+
+### Current CI
+
+Manually dispatched Android CI on develop as the repository owner. Run
+[51149068843](https://github.com/NorbertoTaveras/reels-android/actions/runs/51149068843)
+passed on `ce3f5977a36022446186de9cb35e4cfd950347f0`, including the TMDB callback
+fix, Stage Debug and Production Release build/lint, workflow lint, and wrapper
+validation. Subsequent changes in this verification session are documentation only.
+
 ## Limits
 
 - API 23 navigation has runtime smoke coverage, not a full device certification.
   The QA emulator showed incomplete hero artwork/rendering; this needs separate
   investigation and has not been attributed to Navigation 3.
 - Fresh end-to-end TMDB browser return and automatic connection completion passed.
-  Both builds and lint passed locally for the callback fix; the hosted CI result
-  above covers the original migration commit only.
+  The Current CI run above covers the callback fix as well as the migration.
 - Actual widget taps are covered on API 23 Stage Debug; promoted countdown,
   runtime, and paused notification taps are covered on Android 16 Stage Debug.
-  Lock-screen taps, other manufacturers' Live Update surfaces, and minified-build
-  promoted notification taps were not exercised in this session.
-- Release-reminder notifications were not generated during this navigation
-  verification. Their movie URI destination has VIEW-intent coverage, not
-  equivalent notification-surface coverage.
+  Android 16 Stage Release adds actual promoted countdown/runtime/chip taps and a
+  real release-reminder tap from swipe-only keyguard. PIN/password unlock and
+  other manufacturers' Live Update surfaces are not covered. A promoted card was
+  not visible on this emulator's lock screen; its tap coverage used unlocked
+  system surfaces, not keyguard.
 - Saving a navigation stack does not automatically persist arbitrary ViewModel
   state. Search retains its in-memory query across tab switches, but its existing
   query reset after process death is outside this navigation migration.
+- Separate notification UI observation: after the scheduled start time passes
+  while waiting for an explicit Start, the countdown chronometer can show a
+  negative duration beside Ready to start. Navigation and Start still worked;
+  this presentation issue was recorded, not changed, during the migration check.
