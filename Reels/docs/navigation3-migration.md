@@ -185,7 +185,12 @@ validation. Subsequent changes in this verification session are documentation on
 - Saving a navigation stack does not automatically persist arbitrary ViewModel
   state. Search retains its in-memory query across tab switches, but its existing
   query reset after process death is outside this navigation migration.
-- Separate notification UI observation: after the scheduled start time passes
-  while waiting for an explicit Start, the countdown chronometer can show a
-  negative duration beside Ready to start. Navigation and Start still worked;
-  this presentation issue was recorded, not changed, during the migration check.
+- The separately observed negative countdown was fixed after migration
+  verification: countdown notifications now use the system ETA instead of a
+  ticking chronometer, which could run below zero between background refreshes.
+  Android 16 notification records captured across a real scheduled start showed
+  `android.showChronometer=false`, Ready to start, progress clamped at 100, and
+  retained `PROMOTED_ONGOING`. Runtime still requires explicit Start. Stage Debug
+  and Production Release build/lint passed; the disposable plan was removed and
+  notification permission and exact-alarm access were restored. No new automated
+  test suite was added. The earlier hosted CI run predates this display fix.

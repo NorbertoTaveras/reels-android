@@ -117,14 +117,9 @@ constructor(
                     plan.countdownProgress(),
                 )
                 .setWhen(plan.scheduledAt)
-                .setUsesChronometer(true)
-                .apply {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                        setChronometerCountDown(true)
-                    } else {
-                        setUsesChronometer(false)
-                    }
-                }
+                // A system chronometer runs below zero between background refreshes.
+                // The Live Update ETA hides elapsed times without a ticking timer.
+                .setUsesChronometer(false)
                 .addAction(startAction(plan.id))
         postNotification(movieNightJourneyNotificationId(plan.id), builder.build())
     }
