@@ -15,7 +15,7 @@ navigation3 = { strictly = "1.1.4" }
 paging = "3.5.3"
 retrofit = "3.0.0"
 okhttp3 = "5.5.1"
-coil = "3.6.3"
+coil = "3.7.0"
 room = "2.8.5"
 datastore = "1.2.1"
 graphicsPath = "1.1.0"
